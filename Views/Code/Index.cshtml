@@ -1,0 +1,142 @@
+@{
+    ViewData["Title"] = "Home";
+}
+
+<div class="row mt-4">
+    <div class="col-md-5">
+        <div class="card card-custom card-input p-4 mb-4">
+            <h4 class="mb-4 text-white fw-bold">Code Input</h4>
+            
+            <!-- Removed the traditional form action and method. Handling exclusively with JS via IDs -->
+            <div id="alertBox" class="alert alert-danger d-none" role="alert"></div>
+
+            <div class="mb-3">
+                <label for="language" class="form-label">Programming Language</label>
+                <select id="language" class="form-select" required>
+                    <option value="">-- Select --</option>
+                    <option value="C#">C#</option>
+                    <option value="Python">Python</option>
+                    <option value="JavaScript">JavaScript</option>
+                    <option value="Java">Java</option>
+                    <option value="C++">C++</option>
+                    <option value="SQL">SQL</option>
+                </select>
+            </div>
+
+            <div class="mb-4">
+                <label for="code" class="form-label">Paste Your Code</label>
+                <textarea id="code" class="form-control font-monospace" rows="12" placeholder="Paste your code snippet here..." required></textarea>
+            </div>
+
+            <div class="d-grid gap-2">
+                <button id="explainBtn" type="button" class="btn btn-primary shadow-sm" onclick="submitCode()">
+                    <span id="btnText">Explain Code</span>
+                    <span id="btnSpinner" class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true"></span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-7">
+        <div id="resultCard" class="card card-custom card-result p-4 h-100 d-none">
+            <h4 class="border-bottom border-secondary pb-3 mb-4 fw-bold" style="color: #10b981;">
+                <i class="bi bi-robot me-2"></i> AI Explanation Results
+            </h4>
+
+            <!-- Box displaying previously pasted code formatted using Highlight.js -->
+            <div class="rounded mb-4 position-relative">
+                <p class="text-white-50 small mb-2 text-uppercase tracking-wider fw-bold">Source: <span id="sourceLang" class="text-white"></span></p>
+                <pre class="m-0 shadow-sm rounded"><code id="sourceCodeBlock" class="code-block"></code></pre>
+            </div>
+
+            <!-- The generated HTML explanation goes here -->
+            <div id="aiExplanationContent" class="ai-content">
+            </div>
+        </div>
+        
+        <div id="placeholderCard" class="card card-custom card-result p-4 h-100 d-flex justify-content-center align-items-center text-muted text-center" style="border-style: dashed !important; background: transparent;">
+            <div>
+                <i class="bi bi-magic display-3 mb-3 d-block text-secondary opacity-50"></i>
+                <h5 class="fw-normal text-light">No code analyzed yet</h5>
+                <p class="mb-0">Paste some code on the left and click Explain to see the magic!</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        async function submitCode() {
+            const language = document.getElementById('language').value;
+            const code = document.getElementById('code').value;
+            const alertBox = document.getElementById('alertBox');
+            
+            // UI elements
+            const btn = document.getElementById('explainBtn');
+            const btnText = document.getElementById('btnText');
+            const btnSpinner = document.getElementById('btnSpinner');
+            const resultCard = document.getElementById('resultCard');
+            const placeholderCard = document.getElementById('placeholderCard');
+            
+            // clear alerts
+            alertBox.classList.add('d-none');
+            alertBox.innerText = '';
+            
+            if (!language || !code) {
+                alertBox.innerText = 'Both language and code are required.';
+                alertBox.classList.remove('d-none');
+                return;
+            }
+
+            // Enter loading state
+            btn.disabled = true;
+            btnText.innerText = 'Analyzing... ';
+            btnSpinner.classList.remove('d-none');
+            
+            try {
+                // Perform AJAX Fetch
+                const response = await fetch('/Code/ExplainCode', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ language: language, code: code })
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    
+                    // Reveal result layout
+                    placeholderCard.classList.add('d-none');
+                    resultCard.classList.remove('d-none');
+                    
+                    // Populate AI results (already converted to HTML by backend using Markdig)
+                    document.getElementById('aiExplanationContent').innerHTML = data.html;
+                    
+                    // Populate source code and language label
+                    document.getElementById('sourceLang').innerText = data.language;
+                    
+                    const codeBlock = document.getElementById('sourceCodeBlock');
+                    codeBlock.textContent = data.originalCode;
+                    codeBlock.className = `language-${data.language.toLowerCase()}`;
+                    
+                    // Trigger Highlight.js on the dynamically added content
+                    hljs.highlightElement(codeBlock);
+                } else {
+                    const errorData = await response.json();
+                    alertBox.innerText = errorData.errorMessage || 'An error occurred during API request.';
+                    alertBox.classList.remove('d-none');
+                }
+            } catch (error) {
+                alertBox.innerText = 'Network error while attempting to analyze code.';
+                alertBox.classList.remove('d-none');
+                console.error('Fetch error:', error);
+            } finally {
+                // Reset loading state
+                btn.disabled = false;
+                btnText.innerText = 'Explain Code';
+                btnSpinner.classList.add('d-none');
+            }
+        }
+    </script>
+}

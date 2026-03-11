@@ -1,0 +1,37 @@
+@model IEnumerable<AiExplanationApp.Models.CodeExplanation>
+@{
+    ViewData["Title"] = "History";
+}
+
+<div class="container mt-4">
+    <h2 class="mb-4">Explanation History</h2>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">No previous explanations found.</div>
+    }
+    else
+    {
+        <div class="row g-4">
+            @foreach (var item in Model)
+            {
+                <div class="col-md-6 col-lg-4">
+                    <div class="card card-custom h-100">
+                        <div class="card-body d-flex flex-column">
+                            <h5 class="card-title text-primary">@item.Language</h5>
+                            
+                            <p class="card-text flex-grow-1 text-muted">
+                                @(item.Code.Length > 100 ? item.Code.Substring(0, 100) + "..." : item.Code)
+                            </p>
+
+                            <div class="mt-3">
+                                <small class="text-secondary d-block mb-2">@item.CreatedAt.ToString("g")</small>
+                                <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-outline-primary btn-sm w-100">View Full Explanation</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

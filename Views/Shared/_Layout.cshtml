@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - AI Code Explainer</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <!-- Highlight.js for syntax highlighting -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css">
+    <style>
+        body { 
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: #f8fafc;
+            min-height: 100vh;
+        }
+        .navbar { 
+            background-color: rgba(15, 23, 42, 0.8) !important; 
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        .navbar-brand { font-weight: 700; letter-spacing: -0.5px; }
+        .navbar-brand, .nav-link { color: #f8fafc !important; }
+        
+        .card-custom { 
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3); 
+            border-radius: 16px; 
+            color: #f8fafc;
+        }
+        
+        /* Subtle colored glow for the left side (input) */
+        .card-input {
+            border-top: 4px solid #3b82f6;
+        }
+
+        /* Subtle colored glow for the right side (AI response) */
+        .card-result {
+            border-top: 4px solid #10b981;
+            background: rgba(15, 23, 42, 0.6);
+        }
+
+        .form-label { color: #cbd5e1; font-weight: 500; font-size: 0.95rem; }
+        .form-control, .form-select { 
+            background-color: #0f172a; 
+            border: 1px solid #334155; 
+            color: #f8fafc; 
+            border-radius: 8px;
+        }
+        .form-control:focus, .form-select:focus {
+            background-color: #0f172a;
+            color: #f8fafc;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 0.25rem rgba(59, 130, 246, 0.25);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(to right, #3b82f6, #2563eb);
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(37, 99, 235, 0.3);
+        }
+
+        .code-block { border-radius: 10px; font-size: 14px; background: #0f172a !important; padding: 15px;}
+        .ai-content { font-size: 0.95rem; line-height: 1.6; color: #e2e8f0; }
+        .ai-content h2, .ai-content h3 { color: #10b981; font-weight: 600; margin-top: 1.5rem; font-size: 1.3rem; }
+        .ai-content p { color: #cbd5e1; }
+        
+        footer { border-color: rgba(255,255,255,0.1) !important; }
+        .text-muted { color: #94a3b8 !important; }
+    </style>
+</head>
+<body>
+    <header>
+        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-dark mb-4">
+            <div class="container-fluid">
+                <a class="navbar-brand fw-bold" asp-area="" asp-controller="Code" asp-action="Index">AI Code Explainer</a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-toggle="target" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
+                        aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
+                    <ul class="navbar-nav flex-grow-1">
+                        <li class="nav-item">
+                            <a class="nav-link" asp-area="" asp-controller="Code" asp-action="Index">Home</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-area="" asp-controller="Code" asp-action="History">History</a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+    <div class="container">
+        <main role="main" class="pb-3">
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="border-top footer text-muted mt-5 py-3">
+        <div class="container text-center">
+            &copy; 2026 - AI Code Explainer - Built with .NET 8 & Gemini API
+        </div>
+    </footer>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Highlight.js scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <!-- Add more languages if needed, the default scripts covers most common ones -->
+    <script>hljs.highlightAll();</script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,35 @@
+@model AiExplanationApp.Models.CodeExplanation
+@{
+    ViewData["Title"] = "Explanation Result";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Explanation Result</h2>
+        <a asp-action="Index" class="btn btn-outline-secondary">Back to Home</a>
+    </div>
+
+    <div class="row">
+        <!-- Original Code Section -->
+        <div class="col-lg-5 mb-4">
+            <div class="card card-custom h-100">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0">Original Code (@Model.Language)</h5>
+                </div>
+                <div class="card-body p-0">
+                    <pre class="m-0"><code class="language-@(Model.Language.ToLower())">@Model.Code</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- AI Response Section -->
+        <div class="col-lg-7 mb-4">
+            <div class="explanation-section h-100">
+                <h3 class="mb-4 text-primary"><i class="bi bi-robot"></i> AI Insights</h3>
+                <div class="ai-content">
+                    @Html.Raw(Markdig.Markdown.ToHtml(Model.AiResponse))
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
